@@ -2,6 +2,8 @@
 
 A curated list of awesome [remote working](https://en.wikipedia.org/wiki/Telecommuting) resources.
 
+Prefer a searchable interface? [Run Remote Atlas locally](UI.md) to explore job sources, remote companies, and resources, with filters and saved favorites.
+
 ## Languages
 
 - [English (default)](README.md)

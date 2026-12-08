@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f2" />
+    <meta name="description" content="Khám phá các nguồn việc làm remote, công ty làm việc từ xa và tài nguyên từ cộng đồng Awesome Remote Job. Tìm kiếm, lọc và lưu nguồn yêu thích." />
+    <title>Remote Atlas — Tìm công việc, chọn cuộc sống</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script type="module" src="./assets/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Đến nội dung chính</a>
+    <div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <a class="brand" href="./" aria-label="remoteatlas. — Trang chủ">
+        <img src="./assets/favicon.svg" width="37" height="37" alt="" />
+        <span>remote<span class="brand-light">atlas</span><span class="brand-period">.</span></span>
+      </a>
+      <div class="sidebar-intro">Cơ hội mới. Ở bất kỳ đâu.</div>
+
+      <div class="nav-label">KHÔNG GIAN CỦA BẠN</div>
+      <nav class="main-nav" aria-label="Khám phá">
+        <button class="nav-item active" data-scope="jobs" aria-current="page">
+          <span data-icon="compass"></span><span>Nguồn việc làm</span><span class="nav-count" data-count="jobs">…</span>
+        </button>
+        <button class="nav-item" data-scope="companies">
+          <span data-icon="building"></span><span>Công ty remote</span><span class="nav-count" data-count="companies">…</span>
+        </button>
+        <button class="nav-item" data-scope="resources">
+          <span data-icon="book"></span><span>Góc tài nguyên</span><span class="nav-count" data-count="resources">…</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-scope="saved">
+          <span data-icon="bookmark"></span><span>Đã lưu</span><span class="nav-count" id="saved-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-spark" data-icon="sun"></span>
+          <p>Ít di chuyển hơn.<br /><strong>Nhiều cuộc sống hơn.</strong></p>
+          <span class="note-description">Một công việc phù hợp có thể bắt đầu ở bất kỳ đâu.</span>
+          <button class="note-link" data-guide>Khởi động hành trình <span data-icon="arrow-right"></span></button>
+        </div>
+        <button class="help-link" data-guide><span data-icon="help"></span>Hướng dẫn sử dụng</button>
+        <a class="source-link" href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer">
+          <span data-icon="github"></span><span>Made possible by open source<span>awesome-remote-job <span aria-hidden="true">↗</span></span></span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button>
+          <span class="breadcrumb-parent">Khám phá</span><span class="breadcrumb-slash">/</span><span id="breadcrumb">Nguồn việc làm</span>
+        </div>
+        <div class="topbar-right">
+          <span class="community-label"><span class="status-dot"></span>Từ cộng đồng, cho cộng đồng</span>
+          <a class="github-button" href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span><span>GitHub</span><span data-icon="arrow-up-right"></span></a>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span>WORK ANYWHERE. LIVE YOUR WAY.</div>
+            <h1 id="hero-title">Tìm công việc.<br /><span>Chọn cuộc sống.</span><svg class="title-star" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 1 2.7 11.4L31 6l-6.4 10.3L36 19l-11.4 2.7L31 32l-10.3-6.4L18 37l-2.7-11.4L5 32l6.4-10.3L0 19l11.4-2.7L5 6l10.3 6.4Z" fill="currentColor"/></svg></h1>
+            <p class="hero-description" id="hero-description">Những nguồn việc làm remote đáng khám phá, tập hợp ở một nơi.<br class="desktop-break" /> Bớt tìm kiếm lan man, gần hơn với cơ hội phù hợp.</p>
+            <div class="hero-stats" aria-label="Tổng quan danh bạ">
+              <button data-scope="jobs"><strong data-count="jobs">—</strong><span>nguồn việc làm</span></button>
+              <span class="stat-divider"></span>
+              <button data-scope="companies"><strong data-count="companies">—</strong><span>công ty remote</span></button>
+              <span class="stat-divider"></span>
+              <div class="community-stat"><span class="little-globe" data-icon="globe"></span><span>Một thế giới<br /><strong>cơ hội</strong></span></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-grid"></div>
+            <svg class="globe-illustration" width="350" height="284" viewBox="0 0 350 284" fill="none">
+              <ellipse cx="179" cy="255" rx="90" ry="10" fill="#e5e9db" />
+              <circle cx="180" cy="137" r="101" fill="#eaf0dc" stroke="#bcc8a2" stroke-width="1.3"/>
+              <ellipse cx="180" cy="137" rx="54" ry="101" stroke="#bbc9a0" stroke-width="1.2"/>
+              <ellipse cx="180" cy="137" rx="85" ry="101" stroke="#c9d3b5" stroke-width="1.2"/>
+              <path d="M80 137h200M93 89c52 19 119 19 174 0M93 185c52-19 119-19 174 0M117 59c40 12 83 12 126 0M117 215c40-12 83-12 126 0M180 36v202" stroke="#bbc9a0" stroke-width="1.2"/>
+              <path d="m142 53-11 15-17 5-6 21 10 9 8-6 13 8-3 16 15 12 13-4 13 9 6-14-7-14 10-10-10-13-18-4-5-17 6-10ZM211 68l-6 16 12 12 22-4 6 12 23 5-6-19-22-23ZM225 137l-20 10-5 19 12 11 2 20 13 8 17-22 6-18-11-11-1-17ZM126 156l-20-4-6 18 18 29 18 15 10-18-5-17Z" fill="#d0debb" stroke="#bbcca4" stroke-width="1.2" stroke-linejoin="round"/>
+              <ellipse cx="178" cy="143" rx="145" ry="45" transform="rotate(-27 178 143)" stroke="#8d9f70" stroke-width="1.3" stroke-dasharray="4 6"/>
+              <path d="m281 60 30-6-13 28-6-12-11-10Z" fill="#c8df82" stroke="#435335" stroke-width="1.6" stroke-linejoin="round"/><path d="m292 70 19-16" stroke="#435335" stroke-width="1.6"/>
+              <circle cx="97" cy="179" r="5" fill="#71854d" stroke="#fafbf7" stroke-width="3"/>
+              <circle cx="221" cy="96" r="5" fill="#71854d" stroke="#fafbf7" stroke-width="3"/>
+              <path d="M49 53v14m-7-7h14M294 205v10m-5-5h10" stroke="#8d9f70" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="290" cy="113" r="3" fill="#bfd38d"/>
+              <circle cx="66" cy="221" r="2" fill="#8d9f70"/>
+            </svg>
+            <div class="art-label anywhere-label"><span class="status-dot"></span>Văn phòng: bất kỳ đâu <span>↗</span></div>
+            <div class="art-label life-label"><span data-icon="coffee"></span><span>Thiết kế ngày của bạn.</span></div>
+            <div class="art-caption">a little less office, a little more world.</div>
+          </div>
+        </section>
+
+        <section class="discovery" aria-label="Tìm kiếm và bộ lọc">
+          <form class="search-form" id="search-form" role="search">
+            <div class="search-input-wrap">
+              <span data-icon="search"></span>
+              <label class="sr-only" for="search-input">Tìm tên nguồn, kỹ năng hoặc từ khóa</label>
+              <input id="search-input" type="search" placeholder="Tên nguồn, kỹ năng, hoặc điều bạn đang tìm…" autocomplete="off" maxlength="200" />
+              <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+            </div>
+            <button class="search-button" type="submit">Tìm kiếm <span data-icon="arrow-right"></span></button>
+          </form>
+          <div class="filters-row">
+            <div class="select-wrap"><span data-icon="sliders"></span><select id="type-filter" aria-label="Loại nguồn"><option value="">Tất cả loại nguồn</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
+            <div class="select-wrap region-select"><span data-icon="globe"></span><select id="region-filter" aria-label="Khu vực được đề cập trong nguồn"><option value="">Tất cả khu vực</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
+            <span class="filter-hint"><span data-icon="info"></span>Lọc theo thông tin của nguồn</span>
+            <button class="reset-button" id="reset-filters" hidden><span data-icon="x"></span>Xóa bộ lọc</button>
+          </div>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="results-heading" aria-busy="true" id="catalog-section">
+          <div class="category-tabs" id="category-tabs" role="group" aria-label="Lọc theo lĩnh vực"></div>
+          <div class="results-toolbar">
+            <div class="results-heading-wrap"><h2 id="results-heading">Khám phá nguồn việc làm</h2><span class="result-count" id="result-count">Đang tải…</span></div>
+            <div class="results-controls">
+              <label class="sort-control"><span>Sắp xếp:</span><select id="sort-order" aria-label="Sắp xếp kết quả"><option value="recommended">Gợi ý cho bạn</option><option value="az">Tên từ A → Z</option><option value="za">Tên từ Z → A</option></select><span data-icon="chevron-down"></span></label>
+              <div class="view-controls" role="group" aria-label="Cách hiển thị">
+                <button class="view-button active" data-view="grid" aria-label="Dạng lưới" aria-pressed="true"><span data-icon="grid"></span></button>
+                <button class="view-button" data-view="list" aria-label="Dạng danh sách" aria-pressed="false"><span data-icon="list"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="active-filters" id="active-filters" hidden></div>
+          <div class="cards-grid" id="cards-grid"><div class="loading-state"><span class="loading-dot"></span>Đang mở bản đồ cơ hội của bạn…</div></div>
+          <div class="empty-state" id="empty-state" hidden></div>
+          <div class="load-more-wrap" id="load-more-wrap" hidden>
+            <p id="pagination-count"></p>
+            <button class="load-more-button" id="load-more">Khám phá thêm <span data-icon="arrow-down"></span></button>
+          </div>
+          <p class="results-announcement sr-only" id="results-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+
+        <div class="bottom-note"><span data-icon="sprout"></span><p>Cơ hội tốt bắt đầu từ một bước nhỏ. <strong>Hôm nay, bạn đã bắt đầu.</strong></p></div>
+        <footer class="footer"><span>Remote Atlas <span class="footer-dot">·</span> Dành cho một cách làm việc khác.</span><button data-guide>Về danh bạ <span data-icon="arrow-up-right"></span></button></footer>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
+      <div class="dialog-header"><span class="dialog-icon" data-icon="compass"></span><button class="icon-button" id="close-guide" aria-label="Đóng hướng dẫn"><span data-icon="x"></span></button></div>
+      <div class="eyebrow">MỘT KHỞI ĐẦU NHỎ</div>
+      <h2 id="guide-title">Cơ hội tiếp theo<br />bắt đầu từ đây.</h2>
+      <p>Remote Atlas giúp bạn khám phá danh bạ <a href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer">Awesome Remote Job</a> qua một giao diện dễ tìm kiếm.</p>
+      <ol class="guide-steps"><li><span>01</span><div><strong>Tìm nguồn phù hợp</strong><p>Nhập kỹ năng như Python, Unity, design hoặc chọn lĩnh vực bạn quan tâm.</p></div></li><li><span>02</span><div><strong>Khám phá cơ hội thực tế</strong><p>Mở trang gốc để xem vị trí đang tuyển, lương, điều kiện và cách ứng tuyển.</p></div></li><li><span>03</span><div><strong>Lưu lại để quay lại</strong><p>Bấm biểu tượng dấu trang. Nguồn đã lưu được giữ trên trình duyệt này.</p></div></li></ol>
+      <div class="guide-notice"><span data-icon="info"></span><p>Đây là danh bạ nguồn việc làm, không phải danh sách vị trí tuyển dụng trực tiếp. Khu vực được gắn theo mô tả nguồn; hãy kiểm tra điều kiện địa điểm trên từng tin tuyển dụng. Một số nguồn có thể yêu cầu tài khoản hoặc trả phí.</p></div>
+      <button class="search-button dialog-start" id="start-exploring">Bắt đầu khám phá <span data-icon="arrow-right"></span></button>
+    </dialog>
+    <noscript><div class="noscript-notice">Bật JavaScript để tìm kiếm và lọc danh bạ. Bạn cũng có thể xem <a href="https://github.com/lukasz-madon/awesome-remote-job">danh sách gốc trên GitHub</a>.</div></noscript>
+  </body>
+</html>
