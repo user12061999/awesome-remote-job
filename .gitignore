@@ -2,3 +2,4 @@ incident-response-tool/
 node_modules/
 dist/
 assets/catalog.json
+assets/jobs.json

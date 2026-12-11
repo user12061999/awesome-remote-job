@@ -1,4 +1,6 @@
 import { categories, regions, typeLabels, readState, stateToSearch, inScope, filterEntries } from './domain.mjs';
+import { readJobFilters, jobFilterDefaults } from './jobs-domain.mjs';
+import { createJobWorkspace } from './jobs-ui.mjs';
 
 const paths = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
@@ -41,7 +43,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const storageKey = 'remote-atlas:saved:v1';
 const pageSize = 12;
 let entries = [];
-let state = readState(location.search);
+let state = { ...readState(location.search), ...readJobFilters(location.search) };
 let visibleCount = pageSize;
 let saved = new Set();
 let view = 'grid';
@@ -60,11 +62,16 @@ try {
 }
 
 const scopeContent = {
+  openings: { label: 'Việc đang tuyển', heading: 'Cơ hội đang chờ bạn' },
   jobs: { label: 'Nguồn việc làm', heading: 'Khám phá nguồn việc làm' },
   companies: { label: 'Công ty remote', heading: 'Khám phá công ty remote' },
   resources: { label: 'Góc tài nguyên', heading: 'Hành trang làm việc từ xa' },
   saved: { label: 'Đã lưu', heading: 'Những nguồn bạn đã lưu' },
+  tracker: { label: 'Theo dõi ứng tuyển', heading: 'Hành trình ứng tuyển' },
+  alerts: { label: 'Tìm kiếm đã lưu', heading: 'Tin mới dành cho bạn' },
 };
+
+const jobWorkspace = createJobWorkspace({ icon, escape, notify: showToast, refresh: render, navigate: changeScope, getState: () => state, updateState });
 
 function showToast(message, glyph = 'check') {
   clearTimeout(toastTimer);
@@ -74,7 +81,11 @@ function showToast(message, glyph = 'check') {
 }
 
 function updateUrl(push = false) {
-  const query = stateToSearch(state);
+  const params = new URLSearchParams(stateToSearch(state));
+  if (state.scope === 'openings') {
+    for (const name of Object.keys(jobFilterDefaults)) if (state[name]) params.set(name, state[name]);
+  }
+  const query = params.toString();
   const next = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
   if (`${location.pathname}${location.search}${location.hash}` !== next) {
     history[push ? 'pushState' : 'replaceState'](null, '', next);
@@ -105,11 +116,13 @@ function syncSidebarAccess() {
 }
 
 function changeScope(scope) {
-  updateState({ scope, query: '', category: '', region: '', type: '' }, true);
+  jobWorkspace.clearNewOnly();
+  updateState({ scope, query: '', category: '', region: '', type: '', ...jobFilterDefaults }, true);
   closeMenu();
 }
 
 function renderNavigation() {
+  jobWorkspace.updateCounts();
   for (const scope of ['jobs', 'companies', 'resources']) {
     const count = entries.filter((entry) => inScope(entry, scope)).length;
     $$(`[data-count="${scope}"]`).forEach((element) => { element.textContent = count; });
@@ -127,6 +140,19 @@ function renderNavigation() {
 }
 
 function renderFilters() {
+  const openings = state.scope === 'openings';
+  const personal = ['tracker', 'alerts'].includes(state.scope);
+  $('.discovery').hidden = personal;
+  $('#catalog-section').hidden = personal;
+  $('#personal-section').hidden = !personal;
+  $('#sync-banner').hidden = !openings;
+  $('#job-filters').hidden = !openings;
+  $('#save-search').hidden = !openings;
+  $('#source-type-wrap').hidden = openings;
+  $('#source-region-wrap').hidden = openings;
+  $('#search-input').placeholder = openings ? 'Vị trí, công ty hoặc kỹ năng bạn đang tìm…' : 'Tên nguồn, kỹ năng, hoặc điều bạn đang tìm…';
+  document.querySelector('label[for="search-input"]').textContent = openings ? 'Tìm vị trí, công ty hoặc kỹ năng' : 'Tìm tên nguồn, kỹ năng hoặc từ khóa';
+  $('#sort-order option[value="recommended"]').textContent = openings ? 'Mới đăng gần đây' : 'Gợi ý cho bạn';
   if ($('#search-input').value !== state.query) $('#search-input').value = state.query;
   const availableTypes = [...new Set(entries.filter((entry) => inScope(entry, state.scope, saved)).map((entry) => entry.type))];
   // Keep a selected type available even when removing the last saved item of that type.
@@ -136,18 +162,19 @@ function renderFilters() {
   $('#region-filter').value = state.region;
   $('#sort-order').value = state.sort;
 
-  const scoped = filterEntries(entries, { ...state, category: '' }, saved);
-  $('#category-tabs').innerHTML = `<button class="category-tab ${!state.category ? 'active' : ''}" data-category="" aria-pressed="${!state.category}">Tất cả nguồn <span class="tab-count">${scoped.length}</span></button>` + categories.map((category) => (
+  const count = openings ? jobWorkspace.countByCategory(state) : filterEntries(entries, { ...state, category: '' }, saved).length;
+  $('#category-tabs').innerHTML = `<button class="category-tab ${!state.category ? 'active' : ''}" data-category="" aria-pressed="${!state.category}">Tất cả ${openings ? 'việc' : 'nguồn'} <span class="tab-count">${count}</span></button>` + categories.map((category) => (
     `<button class="category-tab ${state.category === category.id ? 'active' : ''}" data-category="${category.id}" aria-pressed="${state.category === category.id}">${icon(category.icon)}${category.label}</button>`
   )).join('');
 
   const active = [];
+  if (openings) active.push(...jobWorkspace.fillFilters(state));
   if (state.query) active.push(['query', `Tìm: ${state.query}`]);
   if (state.category) active.push(['category', categories.find((item) => item.id === state.category).label]);
   if (state.region) active.push(['region', regions.find((item) => item.id === state.region).label]);
   if (state.type) active.push(['type', typeLabels[state.type]]);
   $('#reset-filters').hidden = !active.length;
-  $('.filter-hint').hidden = Boolean(active.length);
+  $('.filter-hint').hidden = openings || Boolean(active.length);
   $('#active-filters').hidden = !active.length;
   $('#active-filters').innerHTML = active.map(([key, label]) => `<button class="filter-chip" data-remove-filter="${key}" aria-label="${escape(`Bỏ bộ lọc ${label}`)}"><span>${escape(label)}</span>${icon('x')}</button>`).join('');
 }
@@ -186,17 +213,20 @@ function render() {
   renderNavigation();
   renderFilters();
   renderView();
-  const matches = filterEntries(entries, state, saved);
-  $('#result-count').textContent = `${matches.length} nguồn`;
-  $('#cards-grid').innerHTML = matches.slice(0, visibleCount).map(cardMarkup).join('');
+  if (['tracker', 'alerts'].includes(state.scope)) { jobWorkspace.renderPersonal(state.scope); return; }
+  const openings = state.scope === 'openings';
+  const unit = openings ? 'việc' : 'nguồn';
+  const matches = openings ? jobWorkspace.renderOpenings(state, visibleCount) : filterEntries(entries, state, saved);
+  $('#result-count').textContent = `${matches.length} ${unit}`;
+  if (!openings) $('#cards-grid').innerHTML = matches.slice(0, visibleCount).map(cardMarkup).join('');
   $('#cards-grid').hidden = matches.length === 0;
   $('#empty-state').hidden = matches.length > 0;
   $('#load-more-wrap').hidden = matches.length <= pageSize;
   $('#load-more').hidden = visibleCount >= matches.length;
-  $('#pagination-count').textContent = `Bạn đang xem ${Math.min(visibleCount, matches.length)} / ${matches.length} nguồn`;
-  $('#load-more').innerHTML = `Khám phá thêm ${Math.min(pageSize, Math.max(0, matches.length - visibleCount))} nguồn ${icon('arrow-down')}`;
+  $('#pagination-count').textContent = `Bạn đang xem ${Math.min(visibleCount, matches.length)} / ${matches.length} ${unit}`;
+  $('#load-more').innerHTML = `Khám phá thêm ${Math.min(pageSize, Math.max(0, matches.length - visibleCount))} ${unit} ${icon('arrow-down')}`;
   $('#catalog-section').setAttribute('aria-busy', 'false');
-  if (!matches.length) {
+  if (!matches.length && !openings) {
     const noSaved = state.scope === 'saved' && !entries.some((entry) => saved.has(entry.id));
     $('#empty-state').innerHTML = noSaved
       ? `${icon('bookmark')}<h3>Để dành những cơ hội hay.</h3><p>Bấm dấu trang trên bất kỳ nguồn nào để lưu vào bộ sưu tập của bạn. Chúng sẽ ở đây khi bạn quay lại.</p><button data-empty-explore>Khám phá nguồn việc làm ${icon('arrow-right')}</button>`
@@ -204,7 +234,7 @@ function render() {
   }
   clearTimeout(announcementTimer);
   announcementTimer = setTimeout(() => {
-    $('#results-announcement').textContent = `${matches.length} nguồn phù hợp. Đang hiển thị ${Math.min(visibleCount, matches.length)} nguồn.`;
+    $('#results-announcement').textContent = `${matches.length} ${unit} phù hợp. Đang hiển thị ${Math.min(visibleCount, matches.length)} ${unit}.`;
   }, 250);
 }
 
@@ -231,7 +261,7 @@ function toggleSaved(id) {
 
 $('#region-filter').innerHTML += regions.map((region) => `<option value="${region.id}">${region.label}</option>`).join('');
 $('#search-input').value = state.query;
-$('#search-input').addEventListener('input', (event) => updateState({ query: event.target.value }));
+$('#search-input').addEventListener('input', (event) => { jobWorkspace.clearNewOnly(); updateState({ query: event.target.value }); });
 $('#search-form').addEventListener('submit', (event) => {
   event.preventDefault();
   updateState({ query: $('#search-input').value.trim() });
@@ -240,12 +270,12 @@ $('#search-form').addEventListener('submit', (event) => {
 $('#type-filter').addEventListener('change', (event) => updateState({ type: event.target.value }));
 $('#region-filter').addEventListener('change', (event) => updateState({ region: event.target.value }));
 $('#sort-order').addEventListener('change', (event) => updateState({ sort: event.target.value }));
-$('#reset-filters').addEventListener('click', () => { updateState({ query: '', category: '', region: '', type: '' }); $('#search-input').focus(); });
+$('#reset-filters').addEventListener('click', () => { jobWorkspace.clearNewOnly(); updateState({ query: '', category: '', region: '', type: '', ...jobFilterDefaults }); $('#search-input').focus(); });
 $('#load-more').addEventListener('click', () => {
   const previousCount = visibleCount;
   visibleCount += pageSize;
   render();
-  const firstNew = $$('.source-card')[previousCount]?.querySelector('.card-title a');
+  const firstNew = $$('.source-card')[previousCount]?.querySelector('.card-title a, .card-title button');
   firstNew?.focus({ preventScroll: true });
 });
 
@@ -254,6 +284,7 @@ document.addEventListener('click', (event) => {
   if (scopeButton) changeScope(scopeButton.dataset.scope);
   const categoryButton = event.target.closest('[data-category]');
   if (categoryButton) {
+    jobWorkspace.clearNewOnly();
     const category = categoryButton.dataset.category;
     updateState({ category });
     $(`[data-category="${category}"]`)?.focus({ preventScroll: true });
@@ -261,7 +292,7 @@ document.addEventListener('click', (event) => {
   const saveButton = event.target.closest('[data-save]');
   if (saveButton) toggleSaved(saveButton.dataset.save);
   const chip = event.target.closest('[data-remove-filter]');
-  if (chip) { updateState({ [chip.dataset.removeFilter]: '' }); $('#search-input').focus({ preventScroll: true }); }
+  if (chip) { jobWorkspace.clearNewOnly(); updateState({ [chip.dataset.removeFilter]: '' }); $('#search-input').focus({ preventScroll: true }); }
   const viewButton = event.target.closest('[data-view]');
   if (viewButton) {
     view = viewButton.dataset.view;
@@ -269,7 +300,7 @@ document.addEventListener('click', (event) => {
     renderView();
   }
   if (event.target.closest('[data-empty-explore]')) changeScope('jobs');
-  if (event.target.closest('[data-empty-reset]')) { updateState({ query: '', category: '', region: '', type: '' }); $('#search-input').focus(); }
+  if (event.target.closest('[data-empty-reset]')) { jobWorkspace.clearNewOnly(); updateState({ query: '', category: '', region: '', type: '', ...jobFilterDefaults }); $('#search-input').focus(); }
   if (event.target.closest('[data-guide]')) { closeMenu(); $('#guide-dialog').showModal(); }
 });
 
@@ -295,7 +326,7 @@ $('#guide-dialog').addEventListener('click', (event) => {
 });
 document.addEventListener('keydown', (event) => {
   const editing = event.target.matches('input, textarea, select, [contenteditable="true"]');
-  if (event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !$('#guide-dialog').open) {
+  if (event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !document.querySelector('dialog[open]') && !$('.discovery').hidden) {
     event.preventDefault();
     $('#search-input').focus();
   }
@@ -311,7 +342,7 @@ matchMedia('(min-width: 641px)').addEventListener('change', (event) => {
   else syncSidebarAccess();
 });
 syncSidebarAccess();
-window.addEventListener('popstate', () => { state = readState(location.search); visibleCount = pageSize; render(); });
+window.addEventListener('popstate', () => { state = { ...readState(location.search), ...readJobFilters(location.search) }; jobWorkspace.clearNewOnly(); visibleCount = pageSize; render(); });
 window.addEventListener('storage', (event) => {
   if (event.key !== storageKey && event.key !== null) return;
   try {
@@ -321,12 +352,14 @@ window.addEventListener('storage', (event) => {
   } catch { /* Leave current saved items available if another tab wrote invalid data. */ }
 });
 
+const jobsReady = jobWorkspace.load();
 try {
   const response = await fetch(new URL('./catalog.json', import.meta.url));
   if (!response.ok) throw new Error(`Catalog returned ${response.status}`);
   const catalog = await response.json();
   if (!Array.isArray(catalog.entries) || !catalog.entries.length) throw new Error('Catalog is empty');
   entries = catalog.entries;
+  await jobsReady;
   render();
 } catch (error) {
   console.error('Unable to load the resource directory:', error);
@@ -337,3 +370,11 @@ try {
   $('#empty-state').innerHTML = `${icon('globe')}<h3>Chưa mở được bản đồ cơ hội.</h3><p>Dữ liệu chưa tải được. Hãy tải lại trang hoặc khởi động giao diện bằng lệnh npm run dev trong thư mục dự án.</p><button id="retry-load">Thử tải lại ${icon('arrow-right')}</button>`;
   $('#retry-load').addEventListener('click', () => location.reload());
 }
+
+// Refresh the static snapshot on a return visit; the server-side sync owns API calls.
+let lastRefresh = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && Date.now() - lastRefresh > 5 * 60000) {
+    lastRefresh = Date.now(); await jobWorkspace.load(); render();
+  }
+});

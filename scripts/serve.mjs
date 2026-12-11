@@ -1,12 +1,15 @@
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, cp } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { generateData, root } from './generate-data.mjs';
 
 const preview = process.argv.includes('--preview');
 const directory = preview ? resolve(root, 'dist') : root;
 const assetsDirectory = resolve(directory, 'assets');
-if (!preview) await generateData();
+if (!preview) {
+  await generateData();
+  await cp(resolve(root, 'data/jobs.json'), resolve(root, 'assets/jobs.json'));
+}
 const port = Number(process.env.PORT || 4173);
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',

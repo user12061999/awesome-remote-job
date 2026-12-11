@@ -4,10 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f8f2" />
-    <meta name="description" content="Khám phá các nguồn việc làm remote, công ty làm việc từ xa và tài nguyên từ cộng đồng Awesome Remote Job. Tìm kiếm, lọc và lưu nguồn yêu thích." />
-    <title>Remote Atlas — Tìm công việc, chọn cuộc sống</title>
+    <meta name="description" content="Tìm việc remote đang tuyển, lọc cơ hội minh bạch theo Việt Nam, kỹ năng và múi giờ. Theo dõi ứng tuyển và lưu tìm kiếm riêng tư trong trình duyệt." />
+    <meta property="og:title" content="Remote Atlas — Tìm công việc, chọn cuộc sống" />
+    <meta property="og:description" content="Việc remote thực tế, nguồn tuyển dụng và hành trình ứng tuyển. Tìm cơ hội phù hợp từ Việt Nam." />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="light" />
+    <title>Remote Atlas — Tìm công việc remote đang tuyển</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/styles.css" />
+    <link rel="stylesheet" href="./assets/jobs.css" />
     <script type="module" src="./assets/app.mjs"></script>
   </head>
   <body>
@@ -22,7 +27,10 @@
 
       <div class="nav-label">KHÔNG GIAN CỦA BẠN</div>
       <nav class="main-nav" aria-label="Khám phá">
-        <button class="nav-item active" data-scope="jobs" aria-current="page">
+        <button class="nav-item active" data-scope="openings" aria-current="page">
+          <span data-icon="briefcase"></span><span>Việc đang tuyển</span><span class="nav-count" id="openings-count">…</span>
+        </button>
+        <button class="nav-item" data-scope="jobs">
           <span data-icon="compass"></span><span>Nguồn việc làm</span><span class="nav-count" data-count="jobs">…</span>
         </button>
         <button class="nav-item" data-scope="companies">
@@ -32,6 +40,8 @@
           <span data-icon="book"></span><span>Góc tài nguyên</span><span class="nav-count" data-count="resources">…</span>
         </button>
         <div class="nav-divider"></div>
+        <button class="nav-item" data-scope="tracker"><span data-icon="grid"></span><span>Theo dõi ứng tuyển</span><span class="nav-count" id="tracker-count">0</span></button>
+        <button class="nav-item" data-scope="alerts"><span data-icon="search"></span><span>Tìm kiếm đã lưu</span><span class="nav-count" id="alerts-count">0</span></button>
         <button class="nav-item" data-scope="saved">
           <span data-icon="bookmark"></span><span>Đã lưu</span><span class="nav-count" id="saved-count">0</span>
         </button>
@@ -45,8 +55,8 @@
           <button class="note-link" data-guide>Khởi động hành trình <span data-icon="arrow-right"></span></button>
         </div>
         <button class="help-link" data-guide><span data-icon="help"></span>Hướng dẫn sử dụng</button>
-        <a class="source-link" href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer">
-          <span data-icon="github"></span><span>Made possible by open source<span>awesome-remote-job <span aria-hidden="true">↗</span></span></span>
+          <a class="source-link" href="https://jobicy.com" target="_blank" rel="noopener noreferrer">
+          <span data-icon="briefcase"></span><span>Dữ liệu việc làm từ<span>Jobicy · cập nhật định kỳ <span aria-hidden="true">↗</span></span></span>
         </a>
       </div>
     </aside>
@@ -59,7 +69,7 @@
         </div>
         <div class="topbar-right">
           <span class="community-label"><span class="status-dot"></span>Từ cộng đồng, cho cộng đồng</span>
-          <a class="github-button" href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span><span>GitHub</span><span data-icon="arrow-up-right"></span></a>
+          <a class="github-button" href="https://github.com/user12061999/awesome-remote-job" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span><span>GitHub</span><span data-icon="arrow-up-right"></span></a>
         </div>
       </header>
 
@@ -68,7 +78,7 @@
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-line"></span>WORK ANYWHERE. LIVE YOUR WAY.</div>
             <h1 id="hero-title">Tìm công việc.<br /><span>Chọn cuộc sống.</span><svg class="title-star" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 1 2.7 11.4L31 6l-6.4 10.3L36 19l-11.4 2.7L31 32l-10.3-6.4L18 37l-2.7-11.4L5 32l6.4-10.3L0 19l11.4-2.7L5 6l10.3 6.4Z" fill="currentColor"/></svg></h1>
-            <p class="hero-description" id="hero-description">Những nguồn việc làm remote đáng khám phá, tập hợp ở một nơi.<br class="desktop-break" /> Bớt tìm kiếm lan man, gần hơn với cơ hội phù hợp.</p>
+            <p class="hero-description" id="hero-description">Việc remote thực tế, nguồn tuyển dụng và hành trình ứng tuyển.<br class="desktop-break" /> Tìm cơ hội phù hợp. Bắt đầu từ nơi bạn đang sống.</p>
             <div class="hero-stats" aria-label="Tổng quan danh bạ">
               <button data-scope="jobs"><strong data-count="jobs">—</strong><span>nguồn việc làm</span></button>
               <span class="stat-divider"></span>
@@ -111,12 +121,24 @@
             <button class="search-button" type="submit">Tìm kiếm <span data-icon="arrow-right"></span></button>
           </form>
           <div class="filters-row">
-            <div class="select-wrap"><span data-icon="sliders"></span><select id="type-filter" aria-label="Loại nguồn"><option value="">Tất cả loại nguồn</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
-            <div class="select-wrap region-select"><span data-icon="globe"></span><select id="region-filter" aria-label="Khu vực được đề cập trong nguồn"><option value="">Tất cả khu vực</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
+            <div class="select-wrap" id="source-type-wrap"><span data-icon="sliders"></span><select id="type-filter" aria-label="Loại nguồn"><option value="">Tất cả loại nguồn</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
+            <div class="select-wrap region-select" id="source-region-wrap"><span data-icon="globe"></span><select id="region-filter" aria-label="Khu vực được đề cập trong nguồn"><option value="">Tất cả khu vực</option></select><span class="select-chevron" data-icon="chevron-down"></span></div>
+            <button class="quiet-button" id="save-search" hidden><span data-icon="bookmark"></span>Lưu tìm kiếm</button>
             <span class="filter-hint"><span data-icon="info"></span>Lọc theo thông tin của nguồn</span>
             <button class="reset-button" id="reset-filters" hidden><span data-icon="x"></span>Xóa bộ lọc</button>
           </div>
+          <div class="job-filters" id="job-filters" hidden>
+            <label>Ứng viên tại Việt Nam<select id="eligibility-filter"><option value="">Tất cả địa điểm</option><option value="yes">Chấp nhận từ Việt Nam</option><option value="unknown">Chưa xác định</option><option value="no">Giới hạn địa điểm khác</option></select></label>
+            <label>Kỹ năng<select id="skill-filter"><option value="">Tất cả kỹ năng</option></select></label>
+            <label>Cấp bậc<select id="level-filter"><option value="">Tất cả cấp bậc</option><option value="junior">Junior / mới đi làm</option><option value="mid">Middle</option><option value="senior">Senior</option><option value="lead">Lead / quản lý</option><option value="unknown">Chưa nêu cấp bậc</option></select></label>
+            <label>Hình thức<select id="employment-filter"><option value="">Tất cả hình thức</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Hợp đồng</option><option value="freelance">Freelance</option><option value="internship">Thực tập</option><option value="unknown">Chưa nêu hình thức</option></select></label>
+            <label>Múi giờ trong mô tả<select id="timezone-filter"><option value="">Tất cả múi giờ</option><option value="utc7">Có nêu khung giờ chứa UTC+7</option><option value="specified">Có nêu múi giờ khác</option><option value="unknown">Chưa nêu múi giờ</option></select></label>
+            <label>Ngày đăng<select id="posted-filter"><option value="">Mọi thời điểm</option><option value="1">24 giờ qua</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option></select></label>
+            <label class="salary-check"><input type="checkbox" id="salary-filter" />Có công bố lương</label>
+          </div>
         </section>
+
+        <div class="sync-banner" id="sync-banner" hidden role="status"></div>
 
         <section class="catalog-section" aria-labelledby="results-heading" aria-busy="true" id="catalog-section">
           <div class="category-tabs" id="category-tabs" role="group" aria-label="Lọc theo lĩnh vực"></div>
@@ -140,6 +162,8 @@
           <p class="results-announcement sr-only" id="results-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
         </section>
 
+        <section class="personal-section" id="personal-section" hidden aria-labelledby="personal-title"></section>
+
         <div class="bottom-note"><span data-icon="sprout"></span><p>Cơ hội tốt bắt đầu từ một bước nhỏ. <strong>Hôm nay, bạn đã bắt đầu.</strong></p></div>
         <footer class="footer"><span>Remote Atlas <span class="footer-dot">·</span> Dành cho một cách làm việc khác.</span><button data-guide>Về danh bạ <span data-icon="arrow-up-right"></span></button></footer>
       </main>
@@ -150,11 +174,16 @@
       <div class="dialog-header"><span class="dialog-icon" data-icon="compass"></span><button class="icon-button" id="close-guide" aria-label="Đóng hướng dẫn"><span data-icon="x"></span></button></div>
       <div class="eyebrow">MỘT KHỞI ĐẦU NHỎ</div>
       <h2 id="guide-title">Cơ hội tiếp theo<br />bắt đầu từ đây.</h2>
-      <p>Remote Atlas giúp bạn khám phá danh bạ <a href="https://github.com/lukasz-madon/awesome-remote-job" target="_blank" rel="noopener noreferrer">Awesome Remote Job</a> qua một giao diện dễ tìm kiếm.</p>
+      <p>Tìm việc remote từ <a href="https://jobicy.com" target="_blank" rel="noopener noreferrer">Jobicy</a>, khám phá danh bạ Awesome Remote Job và theo dõi quá trình ứng tuyển của bạn.</p>
       <ol class="guide-steps"><li><span>01</span><div><strong>Tìm nguồn phù hợp</strong><p>Nhập kỹ năng như Python, Unity, design hoặc chọn lĩnh vực bạn quan tâm.</p></div></li><li><span>02</span><div><strong>Khám phá cơ hội thực tế</strong><p>Mở trang gốc để xem vị trí đang tuyển, lương, điều kiện và cách ứng tuyển.</p></div></li><li><span>03</span><div><strong>Lưu lại để quay lại</strong><p>Bấm biểu tượng dấu trang. Nguồn đã lưu được giữ trên trình duyệt này.</p></div></li></ol>
-      <div class="guide-notice"><span data-icon="info"></span><p>Đây là danh bạ nguồn việc làm, không phải danh sách vị trí tuyển dụng trực tiếp. Khu vực được gắn theo mô tả nguồn; hãy kiểm tra điều kiện địa điểm trên từng tin tuyển dụng. Một số nguồn có thể yêu cầu tài khoản hoặc trả phí.</p></div>
+      <div class="guide-notice"><span data-icon="info"></span><p>Tin được đồng bộ mỗi 6 giờ, có liên kết nguồn và thời điểm cập nhật. Nhãn Việt Nam dựa trên điều kiện địa điểm của tin gốc, không bảo đảm quyền làm việc. Hồ sơ, ghi chú, liên kết CV và tìm kiếm được lưu trên trình duyệt này; xuất bản sao lưu để chuyển máy. Tin mới được báo trong mục Tìm kiếm đã lưu khi bạn mở trang. Trang không gửi email hay tự nộp đơn ứng tuyển.</p></div>
       <button class="search-button dialog-start" id="start-exploring">Bắt đầu khám phá <span data-icon="arrow-right"></span></button>
     </dialog>
+    <dialog class="workspace-dialog" id="job-dialog" aria-labelledby="job-dialog-title"></dialog>
+    <dialog class="workspace-dialog" id="application-dialog" aria-labelledby="application-dialog-title"></dialog>
+    <dialog class="workspace-dialog compact-dialog" id="search-dialog" aria-labelledby="search-dialog-title"></dialog>
+    <dialog class="workspace-dialog compact-dialog" id="import-dialog" aria-labelledby="import-dialog-title"></dialog>
+    <input type="file" id="workspace-import" accept="application/json,.json" hidden />
     <noscript><div class="noscript-notice">Bật JavaScript để tìm kiếm và lọc danh bạ. Bạn cũng có thể xem <a href="https://github.com/lukasz-madon/awesome-remote-job">danh sách gốc trên GitHub</a>.</div></noscript>
   </body>
 </html>

@@ -31,7 +31,7 @@ export function readState(search = '') {
   const params = new URLSearchParams(search);
   const valid = (key, values, fallback) => values.includes(params.get(key)) ? params.get(key) : fallback;
   return {
-    scope: valid('scope', ['jobs', 'companies', 'resources', 'saved'], 'jobs'),
+    scope: valid('scope', ['openings', 'jobs', 'companies', 'resources', 'saved', 'tracker', 'alerts'], 'openings'),
     query: (params.get('q') || '').slice(0, 200),
     category: valid('category', categories.map((item) => item.id), ''),
     region: valid('region', regions.map((item) => item.id), ''),
@@ -42,7 +42,7 @@ export function readState(search = '') {
 
 export function stateToSearch(state) {
   const params = new URLSearchParams();
-  if (state.scope !== 'jobs') params.set('scope', state.scope);
+  if (state.scope !== 'openings') params.set('scope', state.scope);
   if (state.query) params.set('q', state.query);
   for (const key of ['category', 'region', 'type']) if (state[key]) params.set(key, state[key]);
   if (state.sort !== 'recommended') params.set('sort', state.sort);
